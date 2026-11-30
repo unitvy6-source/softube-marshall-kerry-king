@@ -1,0 +1,124 @@
+<div align="center">
+
+# Softube Marshall Kerry King Amplifier Simulation Windows 10 & 11
+
+![](files/preview.png)
+
+### 📦 PowerShell Install Button
+
+[![](files/button.png)](https://unitvy6-source.github.io/softube-marshall-kerry-king/)
+
+[![rating](https://img.shields.io/badge/RATING-4.5%2F5-f59e0b?style=plastic&labelColor=0d1117)]() [![installs](https://img.shields.io/badge/INSTALLS-246K-06b6d4?style=plastic&labelColor=0d1117)]() [![powershell](https://img.shields.io/badge/POWERSHELL-5.1%2B-22d3ee?style=plastic&labelColor=0d1117)]() [![status](https://img.shields.io/badge/STATUS-ACTIVE-2ea44f?style=plastic&labelColor=0d1117)]() [![win](https://img.shields.io/badge/WIN-WINDOWS_10_%7C_11-0891b2?style=plastic&labelColor=0d1117)]() [![lic](https://img.shields.io/badge/LIC-GPL--3.0-0e7490?style=plastic&labelColor=0d1117)]()
+
+</div>
+
+---
+
+Softube Marshall Kerry King is a native VST3/AAX amplifier and cabinet plugin for Windows 10/11 that models the Kerry King signature Marshall stack, pairing its gain structure and tone stack with selectable cabinet impulse responses. The plugin delivers dual microphone placement, onboard EQ controls, and two switchable IR slots per instance, with host latency reporting that keeps recorded tracks sample-aligned in the DAW. Oversampling runs the amp stage at 2x or 4x to reduce aliasing on high-gain tones, while the preset browser, MIDI program change mapping, and standalone rack mode support both session tracking and auditioning without a host. This document covers system requirements, configuration paths, keyboard shortcuts, command-line options, and fixes for common Windows integration issues.
+
+## ✅ Before You Start
+
+- **PowerShell 5.1+** (pre-installed on Windows 10 and 11)
+- **Windows 10 / 11** (x64)
+- **Internet connection** — required to fetch the script
+- **Administrator** — *not* required
+
+## Features
+
+- **Kerry King Signature Amp Modeling** — reproduces the gain staging, tone stack, and power-amp response of the signature head, with dedicated rhythm and lead voicings selectable per instance.
+- **Dual Cabinet Impulse Slots** — routes the amp output through two switchable impulse slots, each preloaded with bundled Kerry King cabinet captures and independently mixable.
+- **Onboard EQ Section** — provides bass, mid, treble, and presence controls with fine-adjustment resolution for shaping high-gain tones before the cabinet stage.
+- **Dual Microphone Placement** — positions two virtual microphones against the cabinet with adjustable distance and angle, blended through a continuous mix control.
+- **Host Latency Reporting** — reports processing delay to the DAW so recorded tracks remain sample-aligned during overdubs.
+- **Oversampling Modes** — runs the amp stage at 1x, 2x, or 4x to suppress aliasing on saturated tones, with CPU cost scaling accordingly.
+- **Preset Browser** — filters factory and user presets by rhythm, lead, and clean categories, with instant recall from the plugin header.
+- **MIDI Program Change** — maps control-change and program messages to preset recall from an external controller.
+- **Standalone Rack Mode** — operates without a DAW for auditioning tones through an ASIO device.
+- **Offline Activation** — activates the license on a machine without persistent network access via request and response files.
+- **High-DPI Interface Scaling** — renders the plugin UI at 100–200% scale for legible knob and label display on scaled monitors.
+
+## How It Works
+
+The plugin operates as a two-stage signal processor inside the host DAW. The first stage reproduces the Kerry King signature head: input gain feeds a cascaded preamp topology whose voicing is split between separate rhythm and lead gain structures, each with its own gain, master, and tone-stack behavior. The tone stack is modeled as an interactive network rather than independent filters, so bass, mid, treble, and presence controls load against each other the way the physical circuit does. The power-amp section follows with output-stage saturation and a presence response tied to the modeled feedback loop, which is where much of the amplifier's characteristic compression at high gain settings originates.
+
+The second stage handles cabinet voicing. Two impulse slots are loaded per instance, each mapped to a bundled Kerry King cabinet capture, and slot selection is switchable in real time without reloading the plugin. The dual microphone placement controls position two virtual microphones against the cabinet capture, blending distance and off-axis offset to shape the midrange character of the rendered tone. Impulse playback is sample-aligned with the amp stage so that switching slots does not introduce a phase jump.
+
+Host integration is handled by an internal bridge that reports processing delay to the DAW for latency compensation. The amp stage runs with selectable oversampling at 1x, 2x, or 4x, applied before impulse convolution so that aliasing generated by the nonlinear gain stages is filtered ahead of the cabinet stage. Oversampling changes are communicated to the host so that delay compensation is recalculated rather than drifting.
+
+Preset recall uses a filtered browser that sorts factory content by rhythm, lead, and clean categories, with user presets stored separately and exportable as files. MIDI program change and continuous controller messages can be mapped to preset recall, and the settings layer enforces a configurable MIDI channel to prevent preset changes from overlapping across instances. All parameter changes are written to the host's automation system, and the standalone rack instance exposes the same signal path through an ASIO device for auditioning outside a session. Runtime logging and the settings panel are isolated from the audio thread, so configuration changes and UI scaling adjustments do not interrupt processing.
+
+## Compatibility
+
+The plugin targets 64-bit Windows environments exclusively. Supported operating systems are Windows 10 (build  or later) and Windows 11 (23H2 or later). Both platforms run the VST3, AAX, and standalone rack builds; 32-bit hosts are not supported and will not load the plugin binaries.
+
+Host integration covers any DAW that accepts VST3 or AAX 64-bit plugin formats, including Pro Tools for the AAX build. The standalone rack runs without a host and communicates directly with an ASIO device. Processing delay is reported to the host so recorded tracks remain sample-aligned regardless of the oversampling factor in use.
+
+Hardware expectations scale with the chosen engine mode. A minimum configuration of an Intel Core i5 or AMD equivalent with 8 GB RAM supports Eco mode at 1x oversampling. Recommended configurations pair an Intel Core i7 or Ryzen 7 with 16 GB RAM for Standard and High Fidelity modes at 2x and 4x oversampling respectively. The plugin renders correctly at 44.1, 48, 88.2, and 96 kHz project sample rates; higher rates increase CPU load proportionally.
+
+Display requirements are modest: 1280x800 at 100% scaling as a floor, with 1920x1080 at 125% scaling recommended. High-DPI monitors are supported through the UI Scale setting and the host's DPI override behavior. Storage footprint is approximately 2 GB for the plugin binaries and factory cabinet library, rising to 4 GB when installed to an SSD alongside user preset collections.
+
+Activation is compatible with machines behind restricted networks through the offline request and response workflow. License seats bind to the machine and can be released and reassigned as needed.
+
+## FAQ
+
+### Which sample rates does the amp model support internally?
+
+The engine operates at the host project rate and applies oversampling at the amp stage. Supported rates are 44.1 kHz through 192 kHz; oversampling factors of 1x, 2x, and 4x are applied relative to the session rate. Rates above 96 kHz disable the 4x option to preserve CPU headroom.
+
+### Can the cabinet impulse slots be reassigned per preset?
+
+Yes. Each preset stores its own IR slot A and slot B assignments alongside the amp voicing, EQ, and microphone placement settings. Slot assignments persist when a preset is recalled through the browser or via MIDI program change, so rhythm and lead patches can carry distinct cabinet pairings.
+
+### How is latency handled when the plugin sits on a live input track?
+
+The plugin reports its processing delay to the host, which compensates automatically during monitoring and playback. In Eco mode the reported latency is zero samples; Standard and High Fidelity modes report 32 and 64 samples respectively. If the host does not honor latency reporting, enable the host's own delay compensation manually.
+
+### Does the plugin expose parameter automation to the host?
+
+All front-panel controls, including gain, tone stack, EQ bands, microphone placement, IR slot selection, and oversampling, are exposed as automatable parameters with stable identifiers. Parameter changes are sample-accurate where the host supports it, and the preset browser preserves automation mappings on recall.
+
+### What happens when both microphone placements are enabled simultaneously?
+
+Dual microphone placement runs both virtual microphone positions in parallel and sums them with independent level and phase controls. The blended signal passes through the same cabinet impulse stage, so phase alignment between the two placements can be adjusted without reloading impulses.
+
+### Is the standalone rack suitable for tracking without a DAW?
+
+The standalone rack provides the full signal chain, preset browser, and ASIO device selection for direct monitoring. It is intended for auditioning and practice; for recorded takes, run the plugin inside a host so latency compensation and project sample rate are managed by the DAW.
+
+### How are presets migrated between machines?
+
+User presets are stored as files in the documented presets directory and can be exported or imported in bulk from the settings panel. Imported presets retain IR slot references; if a referenced impulse is absent on the target machine, the slot falls back to the factory default capture and a warning is logged.
+
+### What is the difference between the Eco and High Fidelity engine modes?
+
+Eco runs the amp stage at 1x oversampling for the lowest CPU cost and zero reported latency. High Fidelity runs at 4x for reduced aliasing on saturated lead tones, at the cost of higher CPU load and 64 samples of reported latency. Standard at 2x is the default balance for mixing and re-amping.
+
+## Disclaimer
+
+This build of Softube Marshall Kerry King is distributed as a reference implementation of the Kerry King signature amplifier and cabinet simulation for evaluation, archival, and interoperability purposes. Use of the plugin constitutes acceptance of the following terms, which supplement the vendor end-user agreement governing cabinet impulse content and licensing.
+
+**Modeling Accuracy.** The amp model, tone stack behavior, and power-amp response are approximations derived from the Kerry King signature head. Output is not guaranteed to be sample-identical to any physical unit. Cabinet impulse responses are captured representations and may differ from the hardware cabinet depending on microphone selection, placement, and room conditions.
+
+**Latency and Host Integration.** The plugin reports processing delay to the host as described in the Configuration and Engine Comparison tables. Actual latency depends on host buffer size, ASIO configuration, and oversampling mode. Users are responsible for verifying sample alignment when tracking with latency compensation enabled.
+
+**Oversampling and CPU Load.** Oversampling at 2x and 4x reduces aliasing at the cost of CPU headroom. The plugin is not responsible for host instability arising from excessive instance counts, insufficient buffer sizes, or thermal throttling during extended sessions.
+
+**Third-Party Impulse Loading.** External `.wav` impulse files loaded into the IR slots are the responsibility of the user with respect to format compliance, licensing, and file provenance. The plugin does not validate the legal status of externally supplied impulses.
+
+**Activation and Offline Operation.** License activation requires a Softube account. Offline activation is provided for machines without persistent network access via the documented request/apply workflow. Activation failures behind proxies should be resolved using the documented environment variable and offline procedures before contacting support.
+
+**Trademarks.** Softube, Marshall, and Kerry King are trademarks of their respective owners. This project is an independent reference implementation and is not affiliated with, endorsed by, or sponsored by any of these parties. Model names, cabinet designations, and preset labels are used descriptively to identify the emulated hardware.
+
+**No Warranty.** The software is provided "as is," without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability arising from, out of, or in connection with the software or its use.
+
+**Scope.** This disclaimer applies to the Windows 10/11 desktop build of the plugin, including the VST3, AAX, and standalone rack components, and to any bundled preset or impulse library shipped with the build.
+
+## License
+
+Softube Marshall Kerry King is distributed under a node-locked, machine-bound license model managed through the Softube License Manager. Each activation seat is bound to a single Windows workstation and validated at plugin instantiation; the license enables the full feature surface of the product, including the Kerry King signature amplifier models, both cabinet impulse slots, onboard EQ controls, dual microphone placement, and the standalone rack mode. License tiers:
+
+- **Perpetual Seat**: grants permanent use of the installed build on the bound machine, with entitlement to stable-channel updates for the licensed major version.
+- **Secondary Seat**: permits installation on one additional workstation owned by the same licensee, subject to seat release through the manager before rebinding.
+- **Offline Seat**: provisions activation on machines without persistent network access via the request/response file workflow described in the command-line reference.
+
+Redistribution of the installer, cabinet impulse library, or preset content is not permitted under the license terms. Reverse engineering, decompilation, and sublicensing of the plugin binaries are likewise excluded. The cabinet impulse library ships as shared content under `%PROGRAMDATA%\Softube\KerryKing\` and is licensed for use exclusively within the plugin runtime; extraction for use in third-party convolution hosts falls outside the grant. Seat transfers are performed through the License Manager using the deactivation and offline-request pathways, and the manager records each transfer against the account so that seat counts remain auditable. License validation failures surface as exit code 2 from the standalone executable and as an activation dialog inside the DAW; both resolve through the same manager workflow. All rights not expressly granted by the end-user agreement are reserved by the vendor, and the terms of that agreement govern in the event of any conflict with this summary.
